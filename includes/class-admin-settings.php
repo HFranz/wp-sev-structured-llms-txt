@@ -312,10 +312,19 @@ class Admin_Settings {
 				<?php
 				settings_fields( self::PAGE_SLUG );
 				$this->render_tagline_field();
-				$this->render_product_category_order_field();
 				$this->render_alternate_sites_field();
-				$this->render_category_order_field();
 				submit_button( __( 'Save settings', 'sev-structured-llms-txt' ) );
+				?>
+			</form>
+
+			<hr />
+
+			<form action="options.php" method="post">
+				<?php
+				settings_fields( self::PAGE_SLUG );
+				$this->render_product_category_order_field();
+				$this->render_category_order_field();
+				submit_button( __( 'Save categories', 'sev-structured-llms-txt' ) );
 				?>
 			</form>
 
@@ -406,7 +415,7 @@ class Admin_Settings {
 		?>
 		<h2><?php esc_html_e( 'Pages', 'sev-structured-llms-txt' ); ?></h2>
 		<p class="description">
-			<?php esc_html_e( 'Drag to set the order pages appear in. Saving writes the position into each page\'s "menu_order" field (the same one used by "Page Attributes" → "Order"), taking precedence over the default last-modified order. Leave untouched to keep using the default order.', 'sev-structured-llms-txt' ); ?>
+			<?php esc_html_e( 'Choose which pages appear, and drag to set their order.', 'sev-structured-llms-txt' ); ?>
 		</p>
 		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 			<input type="hidden" name="action" value="sevllms_save_page_order" />
@@ -416,11 +425,14 @@ class Admin_Settings {
 					<li>
 						<span class="sevllms-drag-handle dashicons dashicons-menu"></span>
 						<input type="hidden" name="sevllms_page_order[]" value="<?php echo esc_attr( (string) $row['page_id'] ); ?>" />
-						<?php echo esc_html( $row['title'] ); ?>
+						<label>
+							<input type="checkbox" name="sevllms_page_included[]" value="<?php echo esc_attr( (string) $row['page_id'] ); ?>" <?php checked( $row['included'] ); ?> />
+							<?php echo esc_html( $row['title'] ); ?>
+						</label>
 					</li>
 				<?php endforeach; ?>
 			</ul>
-			<?php submit_button( __( 'Save page order', 'sev-structured-llms-txt' ) ); ?>
+			<?php submit_button( __( 'Save pages', 'sev-structured-llms-txt' ) ); ?>
 		</form>
 		<?php
 	}
@@ -533,8 +545,9 @@ class Admin_Settings {
 	}
 
 	/**
-	 * Handles the "Save page order" form: persists the submitted order into
-	 * each page's "menu_order" field.
+	 * Handles the "Save pages" form: persists the submitted order into each
+	 * page's "menu_order" field, and the submitted checkboxes into each
+	 * page's "Exclude from llms.txt" flag.
 	 *
 	 * @return void
 	 */
@@ -549,7 +562,13 @@ class Admin_Settings {
 			? array_map( 'intval', wp_unslash( $_POST['sevllms_page_order'] ) )
 			: array();
 
-		( new Page_Order() )->save( $ordered_ids );
+		$included_ids = isset( $_POST['sevllms_page_included'] ) && is_array( $_POST['sevllms_page_included'] )
+			? array_map( 'intval', wp_unslash( $_POST['sevllms_page_included'] ) )
+			: array();
+
+		$page_order = new Page_Order();
+		$page_order->save( $ordered_ids );
+		$page_order->save_included( $ordered_ids, $included_ids );
 		( new Cache() )->delete();
 
 		wp_safe_redirect( add_query_arg( 'page', self::PAGE_SLUG, admin_url( 'options-general.php' ) ) );

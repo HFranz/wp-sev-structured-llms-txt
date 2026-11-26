@@ -4,7 +4,7 @@ Tags: llms.txt, ai, seo, woocommerce, multisite
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.7.0
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,11 @@ Go to **Settings → Permalinks** and click "Save Changes" once. This refreshes 
 2. Settings screen: full page, including the live llms.txt preview at the bottom.
 
 == Changelog ==
+
+= 1.8.0 =
+* New: choose which pages appear in llms.txt directly from the settings screen, the same way categories already work, no need to open each page individually.
+* New: settings screen now saves in three separate, focused steps ("Save settings" for tagline & alternate sites, "Save categories" for post/product categories, "Save pages" for the page list).
+* Tweak: clicking "Leave a review" on the review-request notice now shows a short thank-you message right away.
 
 = 1.7.0 =
 * New: "Settings" link on the Plugins list page, next to Deactivate.

@@ -99,13 +99,28 @@ class Review_Notice {
 		);
 
 		printf(
-			'<div class="notice notice-info"><p>%s</p><p><a href="%s" class="button button-primary" style="margin-right: 10px;" target="_blank" rel="noopener noreferrer">%s</a> <a href="%s">%s</a></p></div>',
+			'<div class="notice notice-info" id="sevllms-review-notice"><p>%s</p><p><a href="%s" class="button button-primary sevllms-review-link" style="margin-right: 10px;" target="_blank" rel="noopener noreferrer" data-thanks="%s" data-dismiss-url="%s">%s</a> <a href="%s">%s</a></p></div>
+			<script>
+			document.addEventListener( "click", function ( event ) {
+				var link = event.target.closest( ".sevllms-review-link" );
+				if ( ! link ) {
+					return;
+				}
+				var notice = document.getElementById( "sevllms-review-notice" );
+				if ( notice ) {
+					notice.innerHTML = "<p>" + link.dataset.thanks + "</p>";
+				}
+				fetch( link.dataset.dismissUrl, { credentials: "same-origin" } );
+			} );
+			</script>',
 			esc_html__( 'Enjoying Structured llms.txt? A quick review helps other site owners find it.', 'sev-structured-llms-txt' ),
 			esc_url( 'https://wordpress.org/support/plugin/sev-structured-llms-txt/reviews/#new-post' ),
+			esc_attr__( 'Thanks for the review!', 'sev-structured-llms-txt' ),
+			esc_url( $dismiss_url ),
 			esc_html__( 'Leave a review', 'sev-structured-llms-txt' ),
 			esc_url( $dismiss_url ),
 			esc_html__( 'Dismiss', 'sev-structured-llms-txt' )
-		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- All interpolated values are escaped above.
+		); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- All interpolated values are escaped above; the inline script only reads them back out of escaped HTML attributes, never interpolates them into JS directly.
 	}
 
 	/**

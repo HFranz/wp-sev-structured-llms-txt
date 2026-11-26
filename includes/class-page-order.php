@@ -62,9 +62,12 @@ class Page_Order {
 
 	/**
 	 * Builds the rows shown on the settings screen: every published page, in
-	 * the order they currently appear in llms.txt (see order()).
+	 * the order they currently appear in llms.txt (see order()), plus whether
+	 * each is currently included (i.e. not excluded via the "Exclude from
+	 * llms.txt" flag also toggled from each page's own edit screen, see
+	 * Post_Meta).
 	 *
-	 * @return array<int, array{page_id: int, title: string}>
+	 * @return array<int, array{page_id: int, title: string, included: bool}>
 	 */
 	public function admin_rows(): array {
 		$pages = get_posts(
@@ -82,8 +85,9 @@ class Page_Order {
 
 		return array_map(
 			static fn ( \WP_Post $page ) => array(
-				'page_id' => $page->ID,
-				'title'   => $page->post_title,
+				'page_id'  => $page->ID,
+				'title'    => $page->post_title,
+				'included' => '1' !== get_post_meta( $page->ID, Post_Meta::META_KEY, true ),
 			),
 			$pages
 		);
@@ -116,6 +120,34 @@ class Page_Order {
 			);
 
 			++$position;
+		}
+	}
+
+	/**
+	 * Persists which pages are included, toggling the same "Exclude from
+	 * llms.txt" postmeta flag as the checkbox on each page's own edit screen
+	 * (see Post_Meta), from the checkboxes submitted alongside the
+	 * drag-and-drop order on the settings screen.
+	 *
+	 * @param int[] $all_page_ids      Every page ID shown in the admin list.
+	 * @param int[] $included_page_ids Page IDs whose checkbox was checked.
+	 * @return void
+	 */
+	public function save_included( array $all_page_ids, array $included_page_ids ): void {
+		$included_page_ids = array_map( 'intval', $included_page_ids );
+
+		foreach ( $all_page_ids as $page_id ) {
+			$page_id = (int) $page_id;
+
+			if ( $page_id <= 0 || 'page' !== get_post_type( $page_id ) ) {
+				continue;
+			}
+
+			if ( in_array( $page_id, $included_page_ids, true ) ) {
+				delete_post_meta( $page_id, Post_Meta::META_KEY );
+			} else {
+				update_post_meta( $page_id, Post_Meta::META_KEY, '1' );
+			}
 		}
 	}
 }

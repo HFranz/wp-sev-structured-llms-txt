@@ -58,9 +58,23 @@ final class PageOrderTest extends TestCase {
 
 		$this->assertSame(
 			array(
-				array( 'page_id' => 2, 'title' => 'First' ),
-				array( 'page_id' => 1, 'title' => 'Second' ),
+				array( 'page_id' => 2, 'title' => 'First', 'included' => true ),
+				array( 'page_id' => 1, 'title' => 'Second', 'included' => true ),
 			),
+			$rows
+		);
+	}
+
+	public function test_admin_rows_reflects_excluded_pages(): void {
+		WPTestStub::$posts    = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Excluded' ) ),
+		);
+		WPTestStub::$post_meta = array( 1 => array( '_sevllms_exclude' => '1' ) );
+
+		$rows = ( new Page_Order() )->admin_rows();
+
+		$this->assertSame(
+			array( array( 'page_id' => 1, 'title' => 'Excluded', 'included' => false ) ),
 			$rows
 		);
 	}
@@ -87,5 +101,28 @@ final class PageOrderTest extends TestCase {
 
 		$this->assertSame( 1, WPTestStub::$posts[0]->menu_order );
 		$this->assertSame( 0, WPTestStub::$posts[1]->menu_order );
+	}
+
+	public function test_save_included_excludes_unchecked_pages_and_clears_checked_ones(): void {
+		WPTestStub::$posts     = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'page', 'post_title' => 'A' ) ),
+			new WP_Post( array( 'ID' => 2, 'post_type' => 'page', 'post_title' => 'B' ) ),
+		);
+		WPTestStub::$post_meta = array( 2 => array( '_sevllms_exclude' => '1' ) );
+
+		( new Page_Order() )->save_included( array( 1, 2 ), array( 2 ) );
+
+		$this->assertSame( '1', WPTestStub::$post_meta[1]['_sevllms_exclude'] );
+		$this->assertArrayNotHasKey( '_sevllms_exclude', WPTestStub::$post_meta[2] );
+	}
+
+	public function test_save_included_skips_ids_that_are_not_an_existing_page(): void {
+		WPTestStub::$posts = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'post', 'post_title' => 'Not a page' ) ),
+		);
+
+		( new Page_Order() )->save_included( array( 999, 1 ), array() );
+
+		$this->assertSame( array(), WPTestStub::$post_meta );
 	}
 }

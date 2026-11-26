@@ -125,6 +125,16 @@ function get_post_meta( int $post_id, string $key = '', bool $single = false ): 
 	return $single ? $value : array( $value );
 }
 
+function update_post_meta( int $post_id, string $key, mixed $value ): bool {
+	WPTestStub::$post_meta[ $post_id ][ $key ] = $value;
+	return true;
+}
+
+function delete_post_meta( int $post_id, string $key ): bool {
+	unset( WPTestStub::$post_meta[ $post_id ][ $key ] );
+	return true;
+}
+
 function get_option( string $option, mixed $default = false ): mixed {
 	return WPTestStub::$options[ $option ] ?? $default;
 }
