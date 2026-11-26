@@ -44,6 +44,7 @@ class Admin_Settings {
 		add_action( 'admin_init', array( $this, 'maybe_clear_cache_after_save' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_post_sevllms_purge_cache', array( $this, 'handle_purge_cache' ) );
+		add_action( 'admin_post_sevllms_save_page_order', array( $this, 'handle_save_page_order' ) );
 	}
 
 	/**
@@ -255,7 +256,7 @@ class Admin_Settings {
 		wp_add_inline_script(
 			'sevllms-admin-settings',
 			"jQuery(function($){
-				$('#sevllms-category-order, #sevllms-product-category-order').sortable({ handle: '.sevllms-drag-handle' });
+				$('#sevllms-category-order, #sevllms-product-category-order, #sevllms-page-order').sortable({ handle: '.sevllms-drag-handle' });
 
 				var addRow = function(){
 					var template = $('#sevllms-alternate-site-template').html();
@@ -320,6 +321,10 @@ class Admin_Settings {
 
 			<hr />
 
+			<?php $this->render_page_order_field(); ?>
+
+			<hr />
+
 			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 				<input type="hidden" name="action" value="sevllms_purge_cache" />
 				<?php wp_nonce_field( 'sevllms_purge_cache' ); ?>
@@ -371,6 +376,42 @@ class Admin_Settings {
 				</li>
 			<?php endforeach; ?>
 		</ul>
+		<?php
+	}
+
+	/**
+	 * Renders the sortable page order list. Unlike the category order lists,
+	 * this isn't part of the Settings API form: saving it writes directly
+	 * into each page's "menu_order" field (see Page_Order::save()), so it
+	 * posts to its own admin-post.php handler.
+	 *
+	 * @return void
+	 */
+	private function render_page_order_field(): void {
+		$rows = ( new Page_Order() )->admin_rows();
+
+		if ( empty( $rows ) ) {
+			return;
+		}
+		?>
+		<h2><?php esc_html_e( 'Pages', 'sev-structured-llms-txt' ); ?></h2>
+		<p class="description">
+			<?php esc_html_e( 'Drag to set the order pages appear in. Saving writes the position into each page\'s "menu_order" field (the same one used by "Page Attributes" → "Order"), taking precedence over the default last-modified order. Leave untouched to keep using the default order.', 'sev-structured-llms-txt' ); ?>
+		</p>
+		<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+			<input type="hidden" name="action" value="sevllms_save_page_order" />
+			<?php wp_nonce_field( 'sevllms_save_page_order' ); ?>
+			<ul id="sevllms-page-order" class="sevllms-term-order">
+				<?php foreach ( $rows as $row ) : ?>
+					<li>
+						<span class="sevllms-drag-handle dashicons dashicons-menu"></span>
+						<input type="hidden" name="sevllms_page_order[]" value="<?php echo esc_attr( (string) $row['page_id'] ); ?>" />
+						<?php echo esc_html( $row['title'] ); ?>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<?php submit_button( __( 'Save page order', 'sev-structured-llms-txt' ) ); ?>
+		</form>
 		<?php
 	}
 
@@ -475,6 +516,30 @@ class Admin_Settings {
 
 		check_admin_referer( 'sevllms_purge_cache' );
 
+		( new Cache() )->delete();
+
+		wp_safe_redirect( add_query_arg( 'page', self::PAGE_SLUG, admin_url( 'options-general.php' ) ) );
+		exit;
+	}
+
+	/**
+	 * Handles the "Save page order" form: persists the submitted order into
+	 * each page's "menu_order" field.
+	 *
+	 * @return void
+	 */
+	public function handle_save_page_order(): void {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'sev-structured-llms-txt' ) );
+		}
+
+		check_admin_referer( 'sevllms_save_page_order' );
+
+		$ordered_ids = isset( $_POST['sevllms_page_order'] ) && is_array( $_POST['sevllms_page_order'] )
+			? array_map( 'intval', wp_unslash( $_POST['sevllms_page_order'] ) )
+			: array();
+
+		( new Page_Order() )->save( $ordered_ids );
 		( new Cache() )->delete();
 
 		wp_safe_redirect( add_query_arg( 'page', self::PAGE_SLUG, admin_url( 'options-general.php' ) ) );

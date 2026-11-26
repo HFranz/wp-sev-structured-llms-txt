@@ -26,22 +26,28 @@ class Content_Selector {
 
 	private Product_Category_Order $product_category_order;
 
+	private Page_Order $page_order;
+
 	private Noindex_Resolver $noindex_resolver;
 
 	public function __construct(
 		?Category_Order $category_order = null,
 		?Noindex_Resolver $noindex_resolver = null,
-		?Product_Category_Order $product_category_order = null
+		?Product_Category_Order $product_category_order = null,
+		?Page_Order $page_order = null
 	) {
 		$this->category_order         = $category_order ?? new Category_Order();
 		$this->noindex_resolver       = $noindex_resolver ?? new Noindex_Resolver();
 		$this->product_category_order = $product_category_order ?? new Product_Category_Order();
+		$this->page_order             = $page_order ?? new Page_Order();
 	}
 
 	/**
-	 * Returns every published, non-excluded page, oldest-modified first, with
-	 * the static front page (if configured) pinned first — matching how Yoast
-	 * SEO orders pages in its XML sitemap.
+	 * Returns every published, non-excluded page, ordered per the manually
+	 * configured page order if one has been saved (see Page_Order), otherwise
+	 * oldest-modified first. Either way, the static front page (if
+	 * configured) is pinned first — matching how Yoast SEO orders pages in
+	 * its XML sitemap.
 	 *
 	 * @return \WP_Post[]
 	 */
@@ -58,6 +64,7 @@ class Content_Selector {
 		);
 
 		$pages = array_values( array_filter( $pages, array( $this, 'is_included' ) ) );
+		$pages = $this->page_order->order( $pages );
 
 		return $this->with_front_page_first( $pages );
 	}

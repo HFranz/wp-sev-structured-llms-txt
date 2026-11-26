@@ -3,7 +3,7 @@
  * Plugin Name: Structured llms.txt
  * Plugin URI: https://github.com/HFranz/wp-sev-structured-llms-txt
  * Description: Generates a structured llms.txt at /llms.txt, listing pages, posts, and products grouped by category, so AI assistants can find your content.
- * Version: 1.5.0
+ * Version: 1.6.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: Heinrich Franz
@@ -27,11 +27,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 	die();
 }
 
-const SEVLLMS_VERSION = '1.5.0';
+const SEVLLMS_VERSION = '1.6.0';
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-description-resolver.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-category-order.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-product-category-order.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-page-order.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-noindex-resolver.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-content-selector.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-alternate-sites.php';

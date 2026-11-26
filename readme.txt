@@ -4,7 +4,7 @@ Tags: llms.txt, ai, seo, woocommerce, multisite
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,7 @@ See it live: [sevmatic.com/en/llms.txt](https://sevmatic.com/en/llms.txt)
 
 Several SEO plugins now include a basic llms.txt feature. This plugin focuses on what they usually don't:
 
-* **Structure, not just a list:** posts and products are grouped by category, in an order you set by drag & drop. Each post appears exactly once, under its primary category.
+* **Structure, not just a list:** posts and products are grouped by category, in an order you set by drag & drop; pages can be manually ordered the same way. Each post appears exactly once, under its primary category.
 * **Works with your SEO plugin, whichever it is:** descriptions and "noindex" settings are read from Yoast SEO, Rank Math, SEOPress or All in One SEO. No SEO plugin? Excerpts are used instead.
 * **Built for multilingual Multisite:** each site gets its own llms.txt, and language versions can link to each other automatically.
 * **WooCommerce ready:** products are listed automatically as soon as WooCommerce is active.
@@ -56,7 +56,8 @@ Several SEO plugins now include a basic llms.txt feature. This plugin focuses on
 **Features**
 
 * Serves `/llms.txt` as a virtual, cached endpoint. Nothing is written to disk.
-* Automatically lists every published page, with the static front page first.
+* Automatically lists every published page, oldest-modified first by default, with the static front page always first.
+* Optional drag & drop page ordering on the settings screen, saved directly to each page's native "menu_order" field; takes precedence over the default order as soon as you save one.
 * Groups every published post by its primary category (compatible with Yoast SEO's "Primary category" setting), newest first within each category.
 * Drag & drop ordering of post categories and product categories on the settings screen; uncheck a category to hide it.
 * WooCommerce: every published product is listed, grouped by primary product category.
@@ -78,7 +79,7 @@ Structured llms.txt lists pages, posts and (if WooCommerce is active) products. 
 
 1. Install the plugin via **Plugins → Add New** or upload the `sev-structured-llms-txt` folder to `/wp-content/plugins/`.
 2. Activate the plugin (per site, or network-wide on Multisite).
-3. Open **Settings → llms.txt** to set an optional tagline, choose and order the post (and product) categories, and on Multisite link other language sites.
+3. Open **Settings → llms.txt** to set an optional tagline, choose and order the post (and product) categories, optionally set a manual page order, and on Multisite link other language sites.
 4. Visit `https://your-site.com/llms.txt` to see the result.
 
 == Frequently Asked Questions ==
@@ -115,6 +116,10 @@ Open it in the block editor and check "Exclude from llms.txt" in the sidebar pan
 
 Go to **Settings → llms.txt** and drag the categories into the order you want. Uncheck any category you don't want listed at all.
 
+= How do I control the order of pages? =
+
+By default, pages are listed oldest-modified first (with the static front page always at the top). To set a manual order instead, go to **Settings → llms.txt** and drag the pages into the order you want in the "Pages" section, then save. This writes the position into each page's native "menu_order" field (the same one used by "Page Attributes" → "Order" in the page editor), which from then on takes precedence over the default order. Note that this field may also be used elsewhere on your site (for example by a theme or another plugin that sorts pages by it), so saving this order affects those too.
+
 = Does it work with WordPress Multisite? =
 
 Yes. Activate it network-wide or on individual sites. Each site generates and caches its own llms.txt. If you run one site per language, you can link the llms.txt files of these sites to each other on the settings screen.
@@ -129,6 +134,9 @@ Go to **Settings → Permalinks** and click "Save Changes" once. This refreshes 
 2. Settings screen: full page, including the live llms.txt preview at the bottom.
 
 == Changelog ==
+
+= 1.6.0 =
+* New: optional manual page order. Drag pages into the order you want on the settings screen; this writes directly to each page's native "menu_order" field and takes precedence over the default last-modified order.
 
 = 1.5.0 =
 * Added a dismissible admin notice asking for a WordPress.org review, shown once a site has used the plugin for at least two weeks.

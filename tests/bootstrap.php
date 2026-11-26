@@ -308,6 +308,34 @@ function get_permalink( WP_Post $post ): string {
 	return "https://example.com/{$post->post_name}/";
 }
 
+function get_post_type( int $post_id ): string|false {
+	foreach ( WPTestStub::$posts as $post ) {
+		if ( $post->ID === $post_id ) {
+			return $post->post_type;
+		}
+	}
+	return false;
+}
+
+/**
+ * @param array<string, mixed> $postarr
+ */
+function wp_update_post( array $postarr ): int {
+	$post_id = (int) ( $postarr['ID'] ?? 0 );
+
+	foreach ( WPTestStub::$posts as $post ) {
+		if ( $post->ID !== $post_id ) {
+			continue;
+		}
+		if ( array_key_exists( 'menu_order', $postarr ) ) {
+			$post->menu_order = (int) $postarr['menu_order'];
+		}
+		return $post_id;
+	}
+
+	return 0;
+}
+
 // ---------------------------------------------------------------------------
 // Configurable stub data store
 // ---------------------------------------------------------------------------
@@ -372,6 +400,7 @@ class WPTestStub {
 require_once dirname( __DIR__ ) . '/includes/class-description-resolver.php';
 require_once dirname( __DIR__ ) . '/includes/class-category-order.php';
 require_once dirname( __DIR__ ) . '/includes/class-product-category-order.php';
+require_once dirname( __DIR__ ) . '/includes/class-page-order.php';
 require_once dirname( __DIR__ ) . '/includes/class-post-meta.php';
 require_once dirname( __DIR__ ) . '/includes/class-noindex-resolver.php';
 require_once dirname( __DIR__ ) . '/includes/class-content-selector.php';
