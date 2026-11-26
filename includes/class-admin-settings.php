@@ -312,9 +312,9 @@ class Admin_Settings {
 				<?php
 				settings_fields( self::PAGE_SLUG );
 				$this->render_tagline_field();
-				$this->render_category_order_field();
 				$this->render_product_category_order_field();
 				$this->render_alternate_sites_field();
+				$this->render_category_order_field();
 				submit_button( __( 'Save settings', 'sev-structured-llms-txt' ) );
 				?>
 			</form>
@@ -354,14 +354,24 @@ class Admin_Settings {
 	}
 
 	/**
-	 * Renders the sortable, checkable category order list.
+	 * Renders the sortable, checkable category order list, or a "No Posts"
+	 * notice instead if the site has no published posts at all.
 	 *
 	 * @return void
 	 */
 	private function render_category_order_field(): void {
-		$rows = ( new Category_Order() )->admin_rows();
 		?>
 		<h2><?php esc_html_e( 'Post categories', 'sev-structured-llms-txt' ); ?></h2>
+		<?php
+		if ( (int) wp_count_posts( 'post' )->publish <= 0 ) {
+			?>
+			<p class="description"><?php esc_html_e( 'No Posts available.', 'sev-structured-llms-txt' ); ?></p>
+			<?php
+			return;
+		}
+
+		$rows = ( new Category_Order() )->admin_rows();
+		?>
 		<p class="description">
 			<?php esc_html_e( 'Choose which categories appear as a "Posts" subsection, and drag to set their order.', 'sev-structured-llms-txt' ); ?>
 		</p>

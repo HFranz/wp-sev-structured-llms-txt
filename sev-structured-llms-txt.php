@@ -3,7 +3,7 @@
  * Plugin Name: Structured llms.txt
  * Plugin URI: https://github.com/HFranz/wp-sev-structured-llms-txt
  * Description: Generates a structured llms.txt at /llms.txt, listing pages, posts, and products grouped by category, so AI assistants can find your content.
- * Version: 1.6.0
+ * Version: 1.7.0
  * Requires at least: 6.0
  * Requires PHP: 8.0
  * Author: Heinrich Franz
@@ -27,7 +27,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	die();
 }
 
-const SEVLLMS_VERSION = '1.6.0';
+const SEVLLMS_VERSION = '1.7.0';
 
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-description-resolver.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-category-order.php';
@@ -114,6 +114,21 @@ function sevllms_deactivate(): void {
 	flush_rewrite_rules();
 }
 register_deactivation_hook( __FILE__, 'sevllms_deactivate' );
+
+/**
+ * Adds a "Settings" link to the plugin's action links on the Plugins list page.
+ *
+ * @param array<int, string> $links Existing action links.
+ * @return array<int, string>
+ */
+function sevllms_plugin_action_links( array $links ): array {
+	$settings_link = '<a href="' . esc_url( admin_url( 'options-general.php?page=sev-structured-llms-txt' ) ) . '">' . esc_html__( 'Settings', 'sev-structured-llms-txt' ) . '</a>';
+
+	array_unshift( $links, $settings_link );
+
+	return $links;
+}
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'sevllms_plugin_action_links' );
 
 /**
  * Adds "Support" and rating links to the plugin's row on the Plugins list page.

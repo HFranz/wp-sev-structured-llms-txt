@@ -4,7 +4,7 @@ Tags: llms.txt, ai, seo, woocommerce, multisite
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,10 @@ Go to **Settings → Permalinks** and click "Save Changes" once. This refreshes 
 2. Settings screen: full page, including the live llms.txt preview at the bottom.
 
 == Changelog ==
+
+= 1.7.0 =
+* New: "Settings" link on the Plugins list page, next to Deactivate.
+* Tweak: the "Post categories" section now moved below "Alternate language sites" on the settings screen, and shows a "No Posts available." notice instead of the category list when the site has no published posts.
 
 = 1.6.0 =
 * New: optional manual page order. Drag pages into the order you want on the settings screen; this writes directly to each page's native "menu_order" field and takes precedence over the default last-modified order.
