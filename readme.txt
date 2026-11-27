@@ -127,7 +127,7 @@ The plugin clears its own cache automatically whenever content, categories or se
 
 = How do I exclude a page or post, like my privacy policy? =
 
-Open it in the block editor and check "Exclude from llms.txt" in the sidebar panel of the same name. For pages, you can also simply uncheck them in the "Pages" section under **Settings → llms.txt**. Items marked "noindex" in a supported SEO plugin are excluded automatically too, since content hidden from search engines is usually not meant for LLMs either. Such pages are shown with a disabled checkbox and a note in the settings page list, so it's clear why they are missing.
+Open it in the block editor and check "Exclude from llms.txt" in the "llms.txt" box in the sidebar. For pages, you can also simply uncheck them in the "Pages" section under **Settings → llms.txt**. Items marked "noindex" in a supported SEO plugin are excluded automatically too, since content hidden from search engines is usually not meant for LLMs either. Such pages are shown with a disabled checkbox and a note in the settings page list, so it's clear why they are missing.
 
 = How do I control the order of the category sections? =
 
