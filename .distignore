@@ -15,3 +15,5 @@ languages/*.po
 languages/*.mo
 languages/*.json
 TRANSLATION-de.md
+build
+scripts

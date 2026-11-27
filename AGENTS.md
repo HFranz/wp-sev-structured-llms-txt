@@ -134,7 +134,7 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
 - `uninstall.php` entfernt alle `sevllms_*`-Optionen, den Cache-Transient und die `_sevllms_exclude`-Postmeta auf
   jeder Site (Multisite-Loop analog zu `sev-calculate-price-for-booking-calendar/uninstall.php`).
 - `languages/sev-structured-llms-txt.pot` nach Änderungen an übersetzbaren Strings neu erzeugen mit
-  `wp i18n make-pot . languages/sev-structured-llms-txt.pot --domain=sev-structured-llms-txt --exclude=tests,vendor,.git,.github`.
+  `wp i18n make-pot . languages/sev-structured-llms-txt.pot --domain=sev-structured-llms-txt --exclude=tests,vendor,build,scripts,.git,.github`.
   Die mitgelieferten Übersetzungen (`languages/sev-structured-llms-txt-de_DE.po` und
   `languages/sev-structured-llms-txt-de_DE_formal.po`, kompiliert zu `.mo` via `wp i18n make-mo languages/`) werden
   bei Änderungen manuell nachgezogen. Beide Locales werden mitgeliefert, weil WordPress `de_DE` (Deutsch) und
@@ -151,6 +151,13 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
   (2026-08-26) — sie werden ohnehin nicht geladen, sobald das Plugin auf WP.org gelistet ist, übernimmt
   translate.wordpress.org die Übersetzungen. `languages/sev-structured-llms-txt.pot` bleibt Teil des Repos
   (Vorlage für Übersetzer) und ist nicht ausgeschlossen.
+- Übersetzungen werden auf translate.wordpress.org gepflegt (führende Quelle). Zum lokalen Bearbeiten gibt es
+  `composer translations:download` / `translations:merge` / `translations:upload` (`scripts/translations/`, Doku in
+  [`scripts/translations/README.md`](scripts/translations/README.md), Konfiguration in `composer.json` unter
+  `extra.translations`). Sie arbeiten nur in `build/translations/` (git- und dist-ignoriert), schreiben **nie** nach
+  `languages/` und laden nichts hoch: translate.wordpress.org hat keine offizielle Import-API, der Import erfolgt
+  manuell über das GlotPress-Formular. readme-Projekte werden nicht gemergt (keine lokale POT, WordPress.org erzeugt
+  die Strings selbst aus der `readme.txt`). `scripts/` ist CLI-Tooling und deshalb in `phpcs.xml.dist` ausgenommen.
 - Stil- und Wortwahl-Regeln für die deutsche Übersetzung (Plugin-Strings und `readme.txt`) stehen in
   [`TRANSLATION-de.md`](TRANSLATION-de.md) und sind bei jeder Übersetzungsarbeit zu beachten. Neue Regeln dort
   ergänzen, nicht hier.

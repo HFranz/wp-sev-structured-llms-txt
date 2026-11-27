@@ -10,6 +10,9 @@
 	<exclude-pattern>*/.git/*</exclude-pattern>
 	<exclude-pattern>*/.github/*</exclude-pattern>
 	<exclude-pattern>*/.idea/*</exclude-pattern>
+	<!-- CLI tooling for the translations:* Composer commands, not part of the plugin (WP escaping/i18n rules do not apply). -->
+	<exclude-pattern>*/scripts/*</exclude-pattern>
+	<exclude-pattern>*/build/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg value="sp"/>

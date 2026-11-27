@@ -13,13 +13,17 @@ Gilt für die Übersetzung des Plugins (Strings aus `languages/sev-structured-ll
 Alle Regeln in dieser Datei gelten für jede deutsche Locale. Die Locales unterscheiden sich nur in Anrede und
 Schreibweise:
 
-| Locale (translate.wordpress.org)  | WP-Locale        | Anrede | Schreibweise                              |
-|-----------------------------------|------------------|--------|-------------------------------------------|
-| German (`de`)                     | `de_DE`          | du     | Standard                                  |
-| German (Formal) (`de/formal`)     | `de_DE_formal`   | Sie    | Standard                                  |
-| German (Austria) (`de-at`)        | `de_AT`          | Sie    | Standard                                  |
-| German (Switzerland) (`de-ch`)    | `de_CH`          | Sie    | Schweiz: „ss“ statt „ß“, «…» statt „…“    |
-| German (Switzerland, Informal) (`de-ch-informal`) | `de_CH_informal` | du | Schweiz: „ss“ statt „ß“, «…» statt „…“ |
+| Locale (translate.wordpress.org) | Locale/Set in der URL | WP-Locale        | Anrede | Schreibweise                           |
+|----------------------------------|-----------------------|------------------|--------|----------------------------------------|
+| German                           | `de/default`          | `de_DE`          | du     | Standard                               |
+| German (Formal)                  | `de/formal`           | `de_DE_formal`   | Sie    | Standard                               |
+| German (Austria)                 | `de-at/default`       | `de_AT`          | Sie    | Standard                               |
+| German (Switzerland)             | `de-ch/default`       | `de_CH`          | Sie    | Schweiz: „ss“ statt „ß“, «…» statt „…“ |
+| German (Switzerland, Informal)   | `de-ch/informal`      | `de_CH_informal` | du     | Schweiz: „ss“ statt „ß“, «…» statt „…“ |
+
+„Locale/Set in der URL“ ist der Teil, der in Projekt-URLs auf translate.wordpress.org steht
+(`…/projects/wp-plugins/<slug>/<projekt>/<locale>/<set>/`). Formell/informell ist dort kein eigenes Locale, sondern ein
+eigenes Übersetzungs-Set des Basis-Locales (`de-ch-informal` liefert 404).
 
 Beispiele in der Tabelle unten mit Anrede gelten für die Du-Form, die Sie-Fassung steht in Klammern dahinter.
 Beispiele sind in Standard-Schreibweise notiert und für die Schweizer Locales entsprechend umzusetzen.
