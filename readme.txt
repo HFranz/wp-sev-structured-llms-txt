@@ -4,7 +4,7 @@ Tags: llms.txt, ai, seo, woocommerce, multisite
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 1.8.0
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,7 +47,7 @@ See it live: [sevmatic.com/en/llms.txt](https://sevmatic.com/en/llms.txt)
 
 Several SEO plugins now include a basic llms.txt feature. This plugin focuses on what they usually don't:
 
-* **Structure, not just a list:** posts and products are grouped by category, in an order you set by drag & drop; pages can be manually ordered the same way. Each post appears exactly once, under its primary category.
+* **Structure, not just a list:** posts and products are grouped by category, in an order you set by drag & drop; pages can be selected and ordered the same way. Each post appears exactly once, under its primary category.
 * **Works with your SEO plugin, whichever it is:** descriptions and "noindex" settings are read from Yoast SEO, Rank Math, SEOPress or All in One SEO. No SEO plugin? Excerpts are used instead.
 * **Built for multilingual Multisite:** each site gets its own llms.txt, and language versions can link to each other automatically.
 * **WooCommerce ready:** products are listed automatically as soon as WooCommerce is active.
@@ -57,13 +57,14 @@ Several SEO plugins now include a basic llms.txt feature. This plugin focuses on
 
 * Serves `/llms.txt` as a virtual, cached endpoint. Nothing is written to disk.
 * Automatically lists every published page, oldest-modified first by default, with the static front page always first.
-* Optional drag & drop page ordering on the settings screen, saved directly to each page's native "menu_order" field; takes precedence over the default order as soon as you save one.
+* Choose which pages appear right on the settings screen, and optionally drag & drop them into order. The order is saved directly to each page's native "menu_order" field and takes precedence over the default order as soon as you save one.
 * Groups every published post by its primary category (compatible with Yoast SEO's "Primary category" setting), newest first within each category.
 * Drag & drop ordering of post categories and product categories on the settings screen; uncheck a category to hide it.
 * WooCommerce: every published product is listed, grouped by primary product category.
 * Link descriptions come from Yoast SEO, Rank Math, SEOPress or All in One SEO meta descriptions (checked in that order), falling back to the excerpt.
 * Per-item "Exclude from llms.txt" checkbox for pages, posts and products (for example legal pages).
-* Content marked "noindex" in any of the four supported SEO plugins is excluded automatically.
+* Content marked "noindex" in any of the four supported SEO plugins is excluded automatically, and clearly marked as such in the settings page list and on the edit screen.
+* Password-protected content is never listed, and is marked the same way.
 * WordPress Multisite: activate network-wide or per site. Each site generates and caches its own llms.txt.
 * Multisite language linking: point this llms.txt to its counterparts on other sites in the network, with labels derived from each site's language.
 * Optional custom tagline, shown as a blockquote below the site name.
@@ -79,7 +80,7 @@ Structured llms.txt lists pages, posts and (if WooCommerce is active) products. 
 
 1. Install the plugin via **Plugins → Add New** or upload the `sev-structured-llms-txt` folder to `/wp-content/plugins/`.
 2. Activate the plugin (per site, or network-wide on Multisite).
-3. Open **Settings → llms.txt** to set an optional tagline, choose and order the post (and product) categories, optionally set a manual page order, and on Multisite link other language sites.
+3. Open **Settings → llms.txt** to set an optional tagline, choose and order the post (and product) categories, choose which pages appear and optionally set a manual page order, and on Multisite link other language sites.
 4. Visit `https://your-site.com/llms.txt` to see the result.
 
 == Frequently Asked Questions ==
@@ -108,9 +109,25 @@ No. The file is served dynamically through a rewrite rule and cached, so it alwa
 
 If Yoast SEO, Rank Math, SEOPress or All in One SEO has a meta description for the item, it is used (checked in that order). Otherwise the item's own excerpt is used, or a short excerpt generated from its content.
 
+= Why is a page or post missing from my llms.txt? =
+
+Only published, publicly accessible pages, posts and (with WooCommerce) products are listed. An item does not appear if:
+
+* it is a draft, scheduled, private or password protected,
+* "Exclude from llms.txt" is checked for it, or (for pages) it is unchecked in the "Pages" section under **Settings → llms.txt**,
+* it is set to "noindex" in Yoast SEO, Rank Math, SEOPress or All in One SEO,
+* (for posts and products) its primary category is unchecked under **Settings → llms.txt**,
+* it is a custom post type other than WooCommerce products.
+
+Pages that are password protected or set to "noindex" are shown with a disabled checkbox and a note in the "Pages" list, and the "llms.txt" box on the edit screen of any page, post or product shows the same note.
+
+= I changed something, but llms.txt still shows the old content. =
+
+The plugin clears its own cache automatically whenever content, categories or settings change, and you can clear it manually with the "Clear cache" button under **Settings → llms.txt**. If the old version still appears, a page caching plugin, your host's server cache or a CDN is most likely serving a stored copy of `/llms.txt`: clear that cache too, or exclude `/llms.txt` from it.
+
 = How do I exclude a page or post, like my privacy policy? =
 
-Open it in the block editor and check "Exclude from llms.txt" in the sidebar panel of the same name. Items marked "noindex" in a supported SEO plugin are excluded automatically too, since content hidden from search engines is usually not meant for LLMs either.
+Open it in the block editor and check "Exclude from llms.txt" in the sidebar panel of the same name. For pages, you can also simply uncheck them in the "Pages" section under **Settings → llms.txt**. Items marked "noindex" in a supported SEO plugin are excluded automatically too, since content hidden from search engines is usually not meant for LLMs either. Such pages are shown with a disabled checkbox and a note in the settings page list, so it's clear why they are missing.
 
 = How do I control the order of the category sections? =
 
@@ -128,12 +145,33 @@ Yes. Activate it network-wide or on individual sites. Each site generates and ca
 
 Go to **Settings → Permalinks** and click "Save Changes" once. This refreshes the rewrite rules. Also make sure no physical `llms.txt` file or server rule (for example in `.htaccess` or the Nginx config) intercepts the URL.
 
+= Can developers customize the output? =
+
+Yes, through these filters:
+
+* `sevllms_description`: the description behind a link (arguments: description, post).
+* `sevllms_is_noindex`: whether an item counts as "noindex" and is left out (arguments: true/false, post).
+* `sevllms_alternate_site_label`: the label of a linked language site on Multisite (arguments: label, site ID, locale).
+* `sevllms_generated_content`: the complete generated llms.txt, right before it is cached and served.
+
+= What happens when I delete the plugin? =
+
+All plugin settings, the cache and the "Exclude from llms.txt" flags are removed (on Multisite, on every site). A manual page order set in the "Pages" section stays, since it is stored in WordPress's own "Order" field of each page, which themes and other plugins may use too.
+
 == Screenshots ==
 
 1. Settings screen: tagline and post category order, with drag & drop.
 2. Settings screen: full page, including the live llms.txt preview at the bottom.
 
 == Changelog ==
+
+= 1.9.0 =
+* Tweak: pages set to "noindex" in an SEO plugin (Yoast SEO, Rank Math, SEOPress, All in One SEO) are now shown with a disabled checkbox and an explanatory note in the settings page list, instead of appearing as included even though they are never listed in llms.txt.
+* Tweak: the "llms.txt" box on the post/page/product edit screen now notes when the content is set to "noindex" and therefore not listed.
+* New: password-protected pages, posts and products are no longer listed in llms.txt, and are marked the same way as "noindex" pages in the settings page list and on the edit screen.
+* Fix: saving the page list no longer sets the manual exclude flag on "noindex" or password-protected pages, so removing that setting later restores the previous one.
+* Fix: deleting the plugin now also removes the saved product category order.
+* Docs: new FAQ entries on missing items, caching, developer filters and uninstalling.
 
 = 1.8.0 =
 * New: choose which pages appear in llms.txt directly from the settings screen, the same way categories already work, no need to open each page individually.

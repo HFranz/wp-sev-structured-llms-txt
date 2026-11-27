@@ -281,6 +281,8 @@ class Admin_Settings {
 			'.sevllms-settings ul.sevllms-term-order { max-width: 480px; }
 			.sevllms-settings .sevllms-term-order li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; background: #fff; border: 1px solid #dcdcde; margin-bottom: 4px; }
 			.sevllms-settings .sevllms-drag-handle { cursor: move; color: #787c82; }
+			.sevllms-settings #sevllms-page-order li { flex-wrap: wrap; }
+			.sevllms-settings .sevllms-locked-note { flex-basis: 100%; box-sizing: border-box; margin-top: -4px; padding-left: 52px; }
 			.sevllms-settings .sevllms-alternate-site-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 			.sevllms-settings pre.sevllms-preview { max-height: 400px; overflow: auto; background: #fff; border: 1px solid #dcdcde; padding: 12px; }'
 		);
@@ -425,10 +427,26 @@ class Admin_Settings {
 					<li>
 						<span class="sevllms-drag-handle dashicons dashicons-menu"></span>
 						<input type="hidden" name="sevllms_page_order[]" value="<?php echo esc_attr( (string) $row['page_id'] ); ?>" />
-						<label>
-							<input type="checkbox" name="sevllms_page_included[]" value="<?php echo esc_attr( (string) $row['page_id'] ); ?>" <?php checked( $row['included'] ); ?> />
-							<?php echo esc_html( $row['title'] ); ?>
-						</label>
+						<?php if ( null !== $row['locked_reason'] ) : ?>
+							<label>
+								<input type="checkbox" disabled="disabled" />
+								<?php echo esc_html( $row['title'] ); ?>
+							</label>
+							<span class="description sevllms-locked-note">
+								<?php
+								if ( Page_Order::LOCKED_PASSWORD === $row['locked_reason'] ) {
+									esc_html_e( '(password protected, therefore not listed)', 'sev-structured-llms-txt' );
+								} else {
+									esc_html_e( '(set to "noindex" in your SEO plugin, therefore not listed)', 'sev-structured-llms-txt' );
+								}
+								?>
+							</span>
+						<?php else : ?>
+							<label>
+								<input type="checkbox" name="sevllms_page_included[]" value="<?php echo esc_attr( (string) $row['page_id'] ); ?>" <?php checked( $row['included'] ); ?> />
+								<?php echo esc_html( $row['title'] ); ?>
+							</label>
+						<?php endif; ?>
 					</li>
 				<?php endforeach; ?>
 			</ul>

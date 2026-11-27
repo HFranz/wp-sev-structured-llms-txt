@@ -76,6 +76,29 @@ final class ContentSelectorTest extends TestCase {
 		$this->assertSame( array( 'Visible' ), $titles );
 	}
 
+	public function test_get_pages_excludes_password_protected_pages(): void {
+		WPTestStub::$posts = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Visible' ) ),
+			new WP_Post( array( 'ID' => 2, 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Members', 'post_password' => 'secret' ) ),
+		);
+
+		$titles = array_map( static fn ( $post ) => $post->post_title, ( new Content_Selector() )->get_pages() );
+
+		$this->assertSame( array( 'Visible' ), $titles );
+	}
+
+	public function test_get_grouped_posts_excludes_password_protected_posts(): void {
+		WPTestStub::$posts = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Visible' ) ),
+			new WP_Post( array( 'ID' => 2, 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Members', 'post_password' => 'secret' ) ),
+		);
+
+		$grouped = ( new Content_Selector() )->get_grouped_posts();
+		$titles  = array_map( static fn ( $post ) => $post->post_title, array_merge( ...array_values( $grouped ) ) );
+
+		$this->assertSame( array( 'Visible' ), $titles );
+	}
+
 	public function test_get_grouped_posts_groups_by_primary_category_newest_first(): void {
 		WPTestStub::$terms = array(
 			10 => new WP_Term( 10, 'WordPress', 2 ),

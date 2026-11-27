@@ -58,8 +58,8 @@ final class PageOrderTest extends TestCase {
 
 		$this->assertSame(
 			array(
-				array( 'page_id' => 2, 'title' => 'First', 'included' => true ),
-				array( 'page_id' => 1, 'title' => 'Second', 'included' => true ),
+				array( 'page_id' => 2, 'title' => 'First', 'included' => true, 'locked_reason' => null ),
+				array( 'page_id' => 1, 'title' => 'Second', 'included' => true, 'locked_reason' => null ),
 			),
 			$rows
 		);
@@ -74,9 +74,63 @@ final class PageOrderTest extends TestCase {
 		$rows = ( new Page_Order() )->admin_rows();
 
 		$this->assertSame(
-			array( array( 'page_id' => 1, 'title' => 'Excluded', 'included' => false ) ),
+			array( array( 'page_id' => 1, 'title' => 'Excluded', 'included' => false, 'locked_reason' => null ) ),
 			$rows
 		);
+	}
+
+	public function test_admin_rows_flags_pages_set_to_noindex_by_an_seo_plugin(): void {
+		WPTestStub::$posts     = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Imprint' ) ),
+		);
+		WPTestStub::$post_meta = array( 1 => array( '_yoast_wpseo_meta-robots-noindex' => '1' ) );
+
+		$rows = ( new Page_Order() )->admin_rows();
+
+		$this->assertSame(
+			array( array( 'page_id' => 1, 'title' => 'Imprint', 'included' => true, 'locked_reason' => 'noindex' ) ),
+			$rows
+		);
+	}
+
+	public function test_admin_rows_flags_password_protected_pages(): void {
+		WPTestStub::$posts = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Members', 'post_password' => 'secret' ) ),
+		);
+
+		$rows = ( new Page_Order() )->admin_rows();
+
+		$this->assertSame(
+			array( array( 'page_id' => 1, 'title' => 'Members', 'included' => true, 'locked_reason' => 'password' ) ),
+			$rows
+		);
+	}
+
+	public function test_save_included_leaves_password_protected_pages_untouched(): void {
+		WPTestStub::$posts = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'page', 'post_title' => 'Members', 'post_password' => 'secret' ) ),
+		);
+
+		( new Page_Order() )->save_included( array( 1 ), array() );
+
+		$this->assertSame( array(), WPTestStub::$post_meta );
+	}
+
+	public function test_save_included_leaves_noindex_pages_untouched(): void {
+		WPTestStub::$posts     = array(
+			new WP_Post( array( 'ID' => 1, 'post_type' => 'page', 'post_title' => 'Noindex, not manually excluded' ) ),
+			new WP_Post( array( 'ID' => 2, 'post_type' => 'page', 'post_title' => 'Noindex, manually excluded' ) ),
+		);
+		WPTestStub::$post_meta = array(
+			1 => array( '_yoast_wpseo_meta-robots-noindex' => '1' ),
+			2 => array( '_yoast_wpseo_meta-robots-noindex' => '1', '_sevllms_exclude' => '1' ),
+		);
+
+		// Disabled checkboxes are never submitted, so neither ID is in the included list.
+		( new Page_Order() )->save_included( array( 1, 2 ), array() );
+
+		$this->assertArrayNotHasKey( '_sevllms_exclude', WPTestStub::$post_meta[1] );
+		$this->assertSame( '1', WPTestStub::$post_meta[2]['_sevllms_exclude'] );
 	}
 
 	public function test_save_writes_sequential_menu_order_starting_at_one(): void {

@@ -20,6 +20,16 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Page_Order {
 
+	public const LOCKED_PASSWORD = 'password';
+
+	public const LOCKED_NOINDEX = 'noindex';
+
+	private Noindex_Resolver $noindex_resolver;
+
+	public function __construct( ?Noindex_Resolver $noindex_resolver = null ) {
+		$this->noindex_resolver = $noindex_resolver ?? new Noindex_Resolver();
+	}
+
 	/**
 	 * Reorders a list of pages: if at least one has a non-zero "menu_order"
 	 * (i.e. the admin has saved a manual order at least once), that takes
@@ -65,9 +75,13 @@ class Page_Order {
 	 * the order they currently appear in llms.txt (see order()), plus whether
 	 * each is currently included (i.e. not excluded via the "Exclude from
 	 * llms.txt" flag also toggled from each page's own edit screen, see
-	 * Post_Meta).
+	 * Post_Meta), and why it is locked, if at all (see locked_reason()) —
+	 * locked pages never appear in llms.txt regardless of the include flag
+	 * (see Content_Selector::is_included()), so the settings screen shows
+	 * them with a disabled checkbox and a note instead of as a misleading,
+	 * checked checkbox.
 	 *
-	 * @return array<int, array{page_id: int, title: string, included: bool}>
+	 * @return array<int, array{page_id: int, title: string, included: bool, locked_reason: string|null}>
 	 */
 	public function admin_rows(): array {
 		$pages = get_posts(
@@ -84,13 +98,35 @@ class Page_Order {
 		$pages = $this->order( $pages );
 
 		return array_map(
-			static fn ( \WP_Post $page ) => array(
-				'page_id'  => $page->ID,
-				'title'    => $page->post_title,
-				'included' => '1' !== get_post_meta( $page->ID, Post_Meta::META_KEY, true ),
+			fn ( \WP_Post $page ) => array(
+				'page_id'       => $page->ID,
+				'title'         => $page->post_title,
+				'included'      => '1' !== get_post_meta( $page->ID, Post_Meta::META_KEY, true ),
+				'locked_reason' => $this->locked_reason( $page ),
 			),
 			$pages
 		);
+	}
+
+	/**
+	 * Why a page can never appear in llms.txt, independent of its manual
+	 * include flag: self::LOCKED_PASSWORD if it is password protected,
+	 * self::LOCKED_NOINDEX if an SEO plugin marked it "noindex", or null if
+	 * neither applies.
+	 *
+	 * @param \WP_Post $page The page.
+	 * @return string|null
+	 */
+	public function locked_reason( \WP_Post $page ): ?string {
+		if ( '' !== $page->post_password ) {
+			return self::LOCKED_PASSWORD;
+		}
+
+		if ( $this->noindex_resolver->is_noindex( $page ) ) {
+			return self::LOCKED_NOINDEX;
+		}
+
+		return null;
 	}
 
 	/**
@@ -127,7 +163,11 @@ class Page_Order {
 	 * Persists which pages are included, toggling the same "Exclude from
 	 * llms.txt" postmeta flag as the checkbox on each page's own edit screen
 	 * (see Post_Meta), from the checkboxes submitted alongside the
-	 * drag-and-drop order on the settings screen.
+	 * drag-and-drop order on the settings screen. Locked pages (password
+	 * protected or "noindex", see locked_reason()) are skipped: their
+	 * checkbox is rendered disabled (and so never submitted), and their
+	 * manual flag should survive untouched in case the lock is removed
+	 * later.
 	 *
 	 * @param int[] $all_page_ids      Every page ID shown in the admin list.
 	 * @param int[] $included_page_ids Page IDs whose checkbox was checked.
@@ -140,6 +180,12 @@ class Page_Order {
 			$page_id = (int) $page_id;
 
 			if ( $page_id <= 0 || 'page' !== get_post_type( $page_id ) ) {
+				continue;
+			}
+
+			$page = get_post( $page_id );
+
+			if ( $page instanceof \WP_Post && null !== $this->locked_reason( $page ) ) {
 				continue;
 			}
 

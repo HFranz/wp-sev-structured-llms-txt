@@ -217,15 +217,20 @@ class Content_Selector {
 	}
 
 	/**
-	 * Whether a post/page has not been excluded via the "llms.txt" checkbox
-	 * and has not been marked "noindex" by an SEO plugin: a page hidden from
-	 * search engines is presumably also not meant to be listed for LLMs.
+	 * Whether a post/page has not been excluded via the "llms.txt" checkbox,
+	 * is not password protected, and has not been marked "noindex" by an SEO
+	 * plugin: content hidden from visitors or search engines is presumably
+	 * also not meant to be listed for LLMs.
 	 *
 	 * @param \WP_Post $post The post or page.
 	 * @return bool
 	 */
 	private function is_included( \WP_Post $post ): bool {
 		if ( '1' === get_post_meta( $post->ID, Post_Meta::META_KEY, true ) ) {
+			return false;
+		}
+
+		if ( '' !== $post->post_password ) {
 			return false;
 		}
 

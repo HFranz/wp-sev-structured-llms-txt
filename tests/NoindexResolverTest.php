@@ -12,6 +12,10 @@ final class NoindexResolverTest extends TestCase {
 		WPTestStub::$posts = array( new WP_Post( array( 'ID' => 1 ) ) );
 	}
 
+	protected function tearDown(): void {
+		unset( $GLOBALS['wp_filter']['sevllms_is_noindex'] );
+	}
+
 	public function test_not_noindex_by_default(): void {
 		$this->assertFalse( ( new Noindex_Resolver() )->is_noindex( WPTestStub::$posts[0] ) );
 	}

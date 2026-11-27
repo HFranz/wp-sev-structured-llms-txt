@@ -87,6 +87,7 @@ class WP_Post {
 	public int $menu_order = 0;
 	public string $post_type = 'post';
 	public string $post_status = 'publish';
+	public string $post_password = '';
 
 	public function __construct( array $props = array() ) {
 		foreach ( $props as $key => $value ) {
@@ -325,6 +326,15 @@ function get_post_type( int $post_id ): string|false {
 		}
 	}
 	return false;
+}
+
+function get_post( int $post_id ): ?WP_Post {
+	foreach ( WPTestStub::$posts as $post ) {
+		if ( $post->ID === $post_id ) {
+			return $post;
+		}
+	}
+	return null;
 }
 
 /**

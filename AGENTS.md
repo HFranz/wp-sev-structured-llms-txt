@@ -38,8 +38,11 @@ Platte; der Endpoint wird per Rewrite-Rule live gerendert und per Transient geca
   statischen Startseite (`show_on_front` = `page`, `page_on_front`) fest an erster Stelle, sofern konfiguriert und
   in der Liste enthalten — das entspricht der Reihenfolge, die Yoast SEO in seiner XML-Sitemap für Seiten verwendet
   (`get_first_links()`/`ORDER BY post_modified ASC` in `class-post-type-sitemap-provider.php`). „Ausgeschlossen"
-  heißt: manuelles `_sevllms_exclude`-Flag ODER von einem SEO-Plugin auf „noindex" gesetzt (siehe `Noindex_Resolver`
-  oben).
+  heißt: manuelles `_sevllms_exclude`-Flag ODER passwortgeschützt (`post_password` nicht leer) ODER von einem
+  SEO-Plugin auf „noindex" gesetzt (siehe `Noindex_Resolver` oben). Passwortgeschützt und noindex sind „gesperrt":
+  `Page_Order::locked_reason()` liefert dafür `LOCKED_PASSWORD`/`LOCKED_NOINDEX`, die Settings-Seitenliste zeigt solche
+  Seiten mit deaktivierter Checkbox und Hinweis, und `Page_Order::save_included()` lässt ihr manuelles Exclude-Flag
+  unangetastet (deaktivierte Checkboxen werden nicht mitgeschickt). Die Metabox (`Post_Meta`) zeigt denselben Hinweis.
   `get_grouped_posts()` liefert Beiträge gruppiert nach primärer Kategorie (Yoast-Primary-Category falls gesetzt und
   gültig, sonst die Kategorie mit der niedrigsten Term-ID), in der von `Category_Order` vorgegebenen Reihenfolge, je
   Gruppe neueste zuerst. Unkategorisierte Beiträge landen unter dem Sonderschlüssel

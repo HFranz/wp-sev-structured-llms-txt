@@ -68,6 +68,15 @@ class Post_Meta {
 			<input type="checkbox" name="<?php echo esc_attr( self::META_KEY ); ?>" value="1" <?php checked( $excluded ); ?> />
 			<?php esc_html_e( 'Exclude from llms.txt', 'sev-structured-llms-txt' ); ?>
 		</label>
+		<?php if ( '' !== $post->post_password ) : ?>
+			<p class="description">
+				<?php esc_html_e( 'This content is password protected and is therefore not listed in llms.txt.', 'sev-structured-llms-txt' ); ?>
+			</p>
+		<?php elseif ( ( new Noindex_Resolver() )->is_noindex( $post ) ) : ?>
+			<p class="description">
+				<?php esc_html_e( 'This content is set to "noindex" in your SEO plugin and is therefore not listed in llms.txt.', 'sev-structured-llms-txt' ); ?>
+			</p>
+		<?php endif; ?>
 		<?php
 	}
 
