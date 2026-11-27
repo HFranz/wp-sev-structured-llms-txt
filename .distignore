@@ -14,3 +14,4 @@ AGENTS.md
 languages/*.po
 languages/*.mo
 languages/*.json
+TRANSLATION-de.md

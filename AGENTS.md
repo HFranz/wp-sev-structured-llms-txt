@@ -140,8 +140,8 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
   bei Änderungen manuell nachgezogen. Beide Locales werden mitgeliefert, weil WordPress `de_DE` (Deutsch) und
   `de_DE_formal` (Deutsch, Sie) als komplett getrennte Locales mit eigenen `.mo`-Dateinamen behandelt — ohne die
   `_formal`-Datei bleibt eine Site mit „Deutsch (Sie)" als Standardsprache unübersetzt, obwohl `de_DE` vorhanden
-  ist. Da unsere Strings ohnehin durchgehend in der Sie-Form formuliert sind, ist der Inhalt beider Dateien
-  identisch bis auf den `Language:`-Header.
+  ist. Die beiden Dateien unterscheiden sich in der Anrede: `de_DE` duzt, `de_DE_formal` siezt (siehe
+  [`TRANSLATION-de.md`](TRANSLATION-de.md)).
 - `sevllms_load_textdomain()` / `load_plugin_textdomain()` wurde bewusst entfernt (Entscheidung von Heinrich,
   2026-08-26), obwohl das Plugin zu diesem Zeitpunkt noch nicht auf WP.org gelistet war. WordPress' automatischer
   Übersetzungs-Loader prüft nur `wp-content/languages/plugins/` (befüllt durch WP.org/translate.wordpress.org),
@@ -151,6 +151,9 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
   (2026-08-26) — sie werden ohnehin nicht geladen, sobald das Plugin auf WP.org gelistet ist, übernimmt
   translate.wordpress.org die Übersetzungen. `languages/sev-structured-llms-txt.pot` bleibt Teil des Repos
   (Vorlage für Übersetzer) und ist nicht ausgeschlossen.
+- Stil- und Wortwahl-Regeln für die deutsche Übersetzung (Plugin-Strings und `readme.txt`) stehen in
+  [`TRANSLATION-de.md`](TRANSLATION-de.md) und sind bei jeder Übersetzungsarbeit zu beachten. Neue Regeln dort
+  ergänzen, nicht hier.
 
 ## Beim Ändern von Code beachten
 - Neue Cache-Invalidierungs-Hooks für Content-Änderungen (Posts, Terms, …) gehören in `Cache::register()`. Die
