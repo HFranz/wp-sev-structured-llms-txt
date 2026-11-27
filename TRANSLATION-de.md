@@ -31,7 +31,6 @@ Beispiele sind in Standard-Schreibweise notiert und für die Schweizer Locales e
 | WooCommerce ready  | WooCommerce-bereit   | „Bereit für WooCommerce“ oder „WooCommerce-Ready“ |
 | ordering of post and product categories | Sortierung von Beitrags- und Produktkategorien | „Reihenfolge der Beitrags- und Produktkategorien“ |
 | Give AI assistants … | Gib KI-Assistenten … | „Biete KI-Assistenten …“ (formal: „Bieten Sie KI-Assistenten …“) |
-
 | Tagline (Feld im Plugin) | Slogan          | „Tagline“ (feminin: „die Tagline“), wie das Feld im Plugin heißt |
 | "Posts"/"Products" (Abschnittsnamen) | „Posts“/„Products“ | „Beiträge“/„Produkte“, wie die Überschriften in der llms.txt |
 
