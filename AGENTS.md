@@ -155,6 +155,22 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
   [`TRANSLATION-de.md`](TRANSLATION-de.md) und sind bei jeder Übersetzungsarbeit zu beachten. Neue Regeln dort
   ergänzen, nicht hier.
 
+## Release & Deploy nach WordPress.org
+- `.github/workflows/main.yml` (CI) baut bei jedem Push und deployt bei einem Tag-Push über den Shared-Workflow
+  `HFranz/github-workflows/.github/workflows/build-and-deploy-to-wporg.yml` (intern
+  `10up/action-wordpress-plugin-deploy`) nach WordPress.org-SVN (`trunk` + `tags/<version>`).
+- **Ein bereits veröffentlichter Tag wird nie erneut deployt.** Existiert `tags/<version>` im SVN schon, bricht die
+  Action mit „Version … was already published" ab, der Lauf ist trotzdem grün. Einen Git-Tag zu verschieben/neu zu
+  erstellen aktualisiert das SVN also **nicht** (so geschehen bei 1.9.0, 2026-11-27).
+- Nachträgliche Änderungen nur an `readme.txt` oder an den Assets in `.wordpress-org/` (Banner, Icons, Screenshots)
+  nach einem Release deshalb über `.github/workflows/wporg-assets.yml` (`10up/action-wordpress-plugin-asset-update`)
+  übertragen: Der schreibt `readme.txt` nach `trunk` und in den Stable-Tag sowie die Assets nach `assets/`, ohne Code
+  anzufassen. Er startet automatisch nur bei Änderungen unter `.wordpress-org/**`; für eine reine readme-Änderung
+  manuell auslösen: `gh workflow run wporg-assets.yml --ref main`. Voraussetzung: `Stable tag` in `readme.txt` zeigt
+  auf die bereits veröffentlichte Version.
+- Code-Änderungen brauchen immer eine neue Version (Version-Bump in Plugin-Header, `SEVLLMS_VERSION`, `Stable tag`,
+  Changelog) und einen neuen Tag.
+
 ## Beim Ändern von Code beachten
 - Neue Cache-Invalidierungs-Hooks für Content-Änderungen (Posts, Terms, …) gehören in `Cache::register()`. Die
   Ausnahme ist die Settings-Seite selbst: dort lieber am `settings-updated`-Redirect-Flag festmachen (siehe
