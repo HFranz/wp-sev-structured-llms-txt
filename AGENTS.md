@@ -158,7 +158,9 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
 - Übersetzungen werden auf translate.wordpress.org gepflegt (führende Quelle). Zum lokalen Bearbeiten gibt es
   `composer translations:download` / `translations:merge` / `translations:upload` (`scripts/translations/`, Doku in
   [`scripts/translations/README.md`](scripts/translations/README.md), Konfiguration in `composer.json` unter
-  `extra.translations`). Sie arbeiten nur in `build/translations/` (git- und dist-ignoriert), schreiben **nie** nach
+  `extra.translations`). `scripts/translations/` wird aus dem Repo `HFranz/wporg-scripts` (`translations/`) per
+  Workflow hierher synchronisiert und darf hier nicht bearbeitet werden; Änderungen dort vornehmen und verteilen.
+  Plugin-spezifisch ist nur die Konfiguration in `composer.json`. Sie arbeiten nur in `build/translations/` (git- und dist-ignoriert), schreiben **nie** nach
   `languages/` und laden nichts hoch: translate.wordpress.org hat keine offizielle Import-API, der Import erfolgt
   manuell über das GlotPress-Formular. readme-Projekte werden nicht gemergt (keine lokale POT, WordPress.org erzeugt
   die Strings selbst aus der `readme.txt`). `scripts/` ist CLI-Tooling und deshalb in `phpcs.xml.dist` ausgenommen.

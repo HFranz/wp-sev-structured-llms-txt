@@ -1,5 +1,10 @@
 # Translation Sync mit translate.wordpress.org
 
+> **Nicht in diesem Plugin-Repo bearbeiten.** Diese Dateien stammen aus
+> [`HFranz/wporg-scripts`](https://github.com/HFranz/wporg-scripts) (`translations/`) und werden von dort per Workflow
+> nach `scripts/translations/` verteilt. Lokale Änderungen werden beim nächsten Sync überschrieben. Plugin-spezifisch
+> ist nur die Konfiguration in `composer.json` (siehe unten).
+
 Composer-Kommandos, um Übersetzungen von translate.wordpress.org herunterzuladen, mit der lokalen POT abzugleichen und
 für den erneuten Import vorzubereiten.
 
@@ -29,8 +34,7 @@ In `composer.json` unter `extra.translations`:
 
 Locale und Set stehen so in den Projekt-URLs auf translate.wordpress.org
 (`…/projects/wp-plugins/<slug>/<projekt>/<locale>/<set>/`). Formell/informell ist kein eigenes Locale, sondern ein Set:
-„German (Formal)“ ist `de/formal`, „German (Switzerland, Informal)“ ist `de-ch/informal`. Die deutschen Locales
-dieses Plugins stehen in [`TRANSLATION-de.md`](../../TRANSLATION-de.md).
+„German (Formal)“ ist `de/formal`, „German (Switzerland, Informal)“ ist `de-ch/informal`.
 
 Einmalig abweichende Werte per Argument (nach `--`):
 
@@ -44,7 +48,7 @@ die der letzte Download erzeugt hat.
 ## Ablauf
 
 ```sh
-wp i18n make-pot . languages/sev-structured-llms-txt.pot --domain=sev-structured-llms-txt --exclude=tests,vendor,build,scripts,.git,.github
+wp i18n make-pot . languages/<text-domain>.pot --domain=<text-domain> --exclude=tests,vendor,build,scripts,.git,.github
 composer translations:download
 composer translations:merge
 # Dateien in build/translations/merged/ bearbeiten
@@ -81,8 +85,8 @@ das bisherige `merged/` nach `merged.previous/` verschoben und neu erzeugt.
 ### Bearbeiten
 
 Dateien in `build/translations/merged/` mit einem PO-Editor (z. B. Poedit) oder Texteditor bearbeiten. Eine geprüfte
-fuzzy-Übersetzung gilt erst als fertig, wenn das `fuzzy`-Flag entfernt ist. Regeln für die deutschen Übersetzungen:
-[`TRANSLATION-de.md`](../../TRANSLATION-de.md).
+fuzzy-Übersetzung gilt erst als fertig, wenn das `fuzzy`-Flag entfernt ist. Hat das Plugin Stilregeln für eine Sprache
+(z. B. `TRANSLATION-de.md` im Plugin-Root), gelten diese.
 
 ### `composer translations:upload`
 
@@ -116,6 +120,26 @@ der Import löscht nichts. Übersetzungen zu Strings, die es im Projekt (noch) n
 **Zeitpunkt:** Das `dev`-Projekt liest seine Original-Strings aus dem SVN-Trunk, der erst beim Release-Deploy
 aktualisiert wird. Neue Strings also erst nach dem Deploy importieren; `translations:upload` weist auf solche Strings
 hin.
+
+## Einrichtung in einem Plugin
+
+Einmalig je Plugin-Repo (danach kommen Aktualisierungen der Skripte per Sync):
+
+1. Repo in die Variable `TRANSLATIONS_REPOS` von `HFranz/wporg-scripts` aufnehmen und den Workflow
+   „Sync translation scripts“ starten. Er legt `scripts/translations/` an.
+2. In `composer.json` die Konfiguration unter `extra.translations` (siehe oben) und die Kommandos ergänzen:
+
+   ```json
+   "scripts": {
+     "translations:download": "@php scripts/translations/download.php",
+     "translations:merge": "@php scripts/translations/merge.php",
+     "translations:upload": "@php scripts/translations/upload.php"
+   }
+   ```
+
+3. `/build/` in `.gitignore`, `build` und `scripts` in `.distignore` aufnehmen.
+4. Falls vorhanden: `*/scripts/*` in `phpcs.xml.dist` ausschließen und `scripts,build` beim `make-pot`-Aufruf mit
+   `--exclude` ausnehmen.
 
 ## Fehler und temporäre Dateien
 

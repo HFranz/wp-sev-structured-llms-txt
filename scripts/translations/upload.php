@@ -20,12 +20,12 @@
  * Options:
  *   --with-fuzzy            Keep fuzzy entries in the prepared files.
  *
- * @package SevStructuredLlmsTxt
+ * @package WporgScripts
  */
 
 declare( strict_types=1 );
 
-namespace SevStructuredLlmsTxt\Translations;
+namespace WporgScripts\Translations;
 
 require __DIR__ . '/lib.php';
 

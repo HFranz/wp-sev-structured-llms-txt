@@ -5,12 +5,12 @@
  * CLI tooling only: never loaded by the plugin and excluded from the
  * distributed package (see .distignore).
  *
- * @package SevStructuredLlmsTxt
+ * @package WporgScripts
  */
 
 declare( strict_types=1 );
 
-namespace SevStructuredLlmsTxt\Translations;
+namespace WporgScripts\Translations;
 
 const EXPORT_BASE = 'https://translate.wordpress.org/projects/wp-plugins';
 

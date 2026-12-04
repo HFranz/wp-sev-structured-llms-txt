@@ -16,12 +16,12 @@
  *   --no-fuzzy-matching     Leave new strings empty instead of suggesting similar
  *                           existing translations as fuzzy.
  *
- * @package SevStructuredLlmsTxt
+ * @package WporgScripts
  */
 
 declare( strict_types=1 );
 
-namespace SevStructuredLlmsTxt\Translations;
+namespace WporgScripts\Translations;
 
 require __DIR__ . '/lib.php';
 
