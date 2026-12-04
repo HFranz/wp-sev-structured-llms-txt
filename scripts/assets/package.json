@@ -1,0 +1,12 @@
+{
+  "name": "sev-structured-llms-txt-assets",
+  "private": true,
+  "description": "Renders the WordPress.org banners and icon in .wordpress-org/",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

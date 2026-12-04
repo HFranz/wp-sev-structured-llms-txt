@@ -131,6 +131,10 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
   Falls die Zip-Extraktion von `composer install`/`update` mit „Operation not permitted“ auf `chmod`/`utime`
   fehlschlägt (Sandbox-/Mount-Eigenheit), hilft `composer install --prefer-source`.
 - Keine Build-Pipeline für JS/CSS – die Admin-Seite nutzt reines Vanilla-JS/jQuery-UI-Sortable ohne Bundler.
+- Banner und Icon in `.wordpress-org/` werden von `scripts/assets/build.mjs` erzeugt (Node, `npm install && npm run
+  build` in `scripts/assets/`, Doku in [`scripts/assets/README.md`](scripts/assets/README.md)). Änderungen an
+  Farben/Texten dort vornehmen und neu rendern, nicht die PNGs von Hand bearbeiten. Die Screenshots sind davon nicht
+  betroffen.
 - `uninstall.php` entfernt alle `sevllms_*`-Optionen, den Cache-Transient und die `_sevllms_exclude`-Postmeta auf
   jeder Site (Multisite-Loop analog zu `sev-calculate-price-for-booking-calendar/uninstall.php`).
 - `languages/sev-structured-llms-txt.pot` nach Änderungen an übersetzbaren Strings neu erzeugen mit
