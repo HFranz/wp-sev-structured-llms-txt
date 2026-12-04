@@ -172,7 +172,9 @@ das Dokument zusammen → `Cache::set()` → Ausgabe.
 - Nachträgliche Änderungen nur an `readme.txt` oder an den Assets in `.wordpress-org/` (Banner, Icons, Screenshots)
   nach einem Release deshalb über `.github/workflows/wporg-assets.yml` (`10up/action-wordpress-plugin-asset-update`)
   übertragen: Der schreibt `readme.txt` nach `trunk` und in den Stable-Tag sowie die Assets nach `assets/`, ohne Code
-  anzufassen. Er startet automatisch nur bei Änderungen unter `.wordpress-org/**`; für eine reine readme-Änderung
+  anzufassen. Dafür ist `IGNORE_OTHER_FILES: true` gesetzt; ohne die Option bricht die Action ab, sobald irgendeine
+  ausgelieferte Datei auf `main` vom veröffentlichten `trunk` abweicht (so geschehen 2026-12-04 wegen
+  `phpcs.xml.dist`). Er startet automatisch nur bei Änderungen unter `.wordpress-org/**`; für eine reine readme-Änderung
   manuell auslösen: `gh workflow run wporg-assets.yml --ref main`. Voraussetzung: `Stable tag` in `readme.txt` zeigt
   auf die bereits veröffentlichte Version.
 - Code-Änderungen brauchen immer eine neue Version (Version-Bump in Plugin-Header, `SEVLLMS_VERSION`, `Stable tag`,

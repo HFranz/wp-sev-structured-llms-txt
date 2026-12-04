@@ -21,3 +21,6 @@ jobs:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SLUG: sev-structured-llms-txt
+          # Only sync readme.txt and assets. Without this, the action aborts as soon as any
+          # shipped file on main differs from the released trunk ("Other files have been modified").
+          IGNORE_OTHER_FILES: true
